@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+data/
+work/
+results/
+logs/
+smoke_run/
+_to_delete/

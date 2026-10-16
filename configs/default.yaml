@@ -1,0 +1,73 @@
+# Paper configuration
+datasets: [squad2, hotpotqa, popqa]
+n_queries: 3000            # per dataset; sampled with a fixed seed
+seed: 13
+
+retrieval:
+  top_k: 10                # retrieved per retriever (features use all 10)
+  n_passages_prompt: 5     # passages shown to generator / NLI / judge (RRF fusion of BM25 + dense)
+  dense_model: intfloat/e5-base-v2
+  squad_pool_size: 20000   # dev paragraphs + sampled train paragraphs
+
+generator:
+  model: Qwen/Qwen2.5-7B-Instruct
+  max_new_tokens: 32
+  max_model_len: 4096
+  gpu_memory_utilization: 0.45
+  batch_size: 256          # prompts per llm.generate call (vLLM batches internally)
+  se_samples: 5            # semantic-entropy samples per query (n=5 shares the prefill)
+  se_temperature: 1.0
+
+judges:
+  self:
+    model: Qwen/Qwen2.5-7B-Instruct
+    gpu_memory_utilization: 0.45
+  large:
+    model: Qwen/Qwen2.5-32B-Instruct
+    gpu_memory_utilization: 0.80
+
+nli:
+  model: cross-encoder/nli-deberta-v3-large
+  batch_size: 64
+
+pod:
+  seeds: 100               # random re-splits
+  split: [0.2, 0.15, 0.3, 0.35]  # scorer-train, tune, calibration, test
+  eps: [0.10, 0.15, 0.20, 0.25, 0.30, 0.35]
+  delta: 0.10
+  u_grid: {start: 0.30, stop: 0.98, step: 0.02}
+  kappa_grid: {n: 24, log10_min: -5, log10_max: -1}   # price of one ms; 0 is added
+  n_budgets: 10
+  stage1_cost_ms: 0.05     # token features after generation
+
+labels:
+  seeds: 50
+  split: [0.2, 0.15, 0.4, 0.25]   # scorer-train, tune, calibration pool, test
+  n_labels: [100, 200, 300, 450, 600, 900, 1200]   # labels drawn from the calibration pool
+  budgets: [0.5, 0.7, .inf]        # share of always-judge cost
+  methods: [pod_menu, fixed_bands, always_judge]
+  eta: 0.05                        # fidelity: max disagreement with always-judge at the same u
+  ppi_frac_f: 0.2                  # share of delta spent on the unlabelled PPI term
+
+rerank:
+  models:
+    ce: cross-encoder/ms-marco-MiniLM-L-12-v2
+    bge: BAAI/bge-reranker-v2-m3
+  batch_size: 128
+  max_length: 512
+
+popqa:
+  wiki_config: 20231101.en     # wikimedia/wikipedia dump (~20 GB parquet, downloaded once)
+  n_random_articles: 30000     # random distractor articles
+  max_same_name: 5             # other articles sharing the subject's name (long-tail confusers)
+  words_per_passage: 100
+  max_passages_gold: 60
+  max_passages_other: 20
+  max_shards: null
+
+generator_c:                   # stronger generator (dataset keys "<ds>__c"); its self-judge is the 32B model
+  model: Qwen/Qwen2.5-32B-Instruct
+  gpu_memory_utilization: 0.80
+
+generator_b:                   # second generator family (dataset keys "<ds>__b")
+  candidates: [meta-llama/Llama-3.1-8B-Instruct, allenai/OLMo-2-1124-7B-Instruct]
