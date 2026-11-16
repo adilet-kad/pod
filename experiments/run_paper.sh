@@ -61,7 +61,7 @@ step "calibration labels, router, shift"
 } | par labels_shift
 
 step "tables"
-MAIN_ONLY='^(hotpotqa|squad2)__c_'
+MAIN_ONLY='^(hotpotqa|squad2)__c_|__d_'   # post-hoc runs stay out of the main aggregates
 python $A/summarize.py --exclude "$MAIN_ONLY" > logs/summarize.log
 python $A/perseed.py --exclude "$MAIN_ONLY" > logs/perseed.log
 python $A/raw_judge.py > logs/raw_judge.log

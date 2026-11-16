@@ -26,7 +26,9 @@ WORK = ROOT / "work"
 RESULTS = ROOT / "results"
 for _d in (DATA, WORK, RESULTS):
     _d.mkdir(parents=True, exist_ok=True)
-CONFIGS = Path(__file__).resolve().parents[2] / "configs"
+CONFIGS = next(
+    (d for d in (Path(__file__).resolve().parents[2] / "configs", ROOT / "configs") if d.is_dir()), ROOT / "configs"
+)
 
 
 def load_config(path: str | None = None) -> dict:

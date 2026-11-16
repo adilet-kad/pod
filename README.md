@@ -43,7 +43,10 @@ bash docker/build.sh && bash docker/run.sh     # inside the container:
 bash experiments/run_signals.sh                # GPU: datasets, retrieval, generation, NLI, judges -> work/
 bash experiments/run_paper.sh                  # CPU: certification and every analysis -> results/
 bash experiments/smoke_test.sh                 # CPU-only end-to-end check with synthetic LLM outputs
+bash experiments/run_generator.sh --tag d      # post-hoc check with another generator (configs: generator_d)
 ```
+
+Compute: on one DGX Spark (128 GB unified memory) the GPU stage takes roughly 30 to 40 hours in total, dominated by the 32B judge over 14 dataset and generator combinations (about 1 hour per combination), the 7B/8B generations (about 20 to 40 minutes each) and embedding the 21M wiki-18 passages for the dense index (several hours, once). `run_paper.sh` is CPU only and took 2 h 45 min with 10 parallel jobs (certification 84 min, sensitivity 28 min, labels and shift 51 min). Every step is skipped on re-run if its output exists, so a partial run can be resumed, and a re-run of `run_paper.sh` on the stored signals reproduces `results/settings.csv` exactly. The post-hoc `--tag d` run (Qwen3-32B on NQ and PopQA) took about 5.5 hours end to end.
 
 `configs/default.yaml` holds every setting. `results/SUMMARY.md`, `results/settings.csv`, `results/validity_cells.csv`, `results/labels.csv` and `results/perseed.csv` contain the numbers behind the tables and figures. Run `pytest` for the unit tests.
 

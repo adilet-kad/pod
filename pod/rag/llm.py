@@ -78,7 +78,10 @@ class VLLMEngine:
                 self.no_ids.add(ids[0])
 
     def render(self, messages, add_generation_prompt=True) -> str:
-        return self.tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=add_generation_prompt)
+        # enable_thinking=False turns off the reasoning preamble of Qwen3-style templates; other templates ignore it
+        return self.tok.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=add_generation_prompt, enable_thinking=False
+        )
 
     def n_tokens(self, text: str) -> int:
         return len(self.tok.encode(text, add_special_tokens=False))
@@ -150,4 +153,9 @@ class VLLMEngine:
             print(f"   judged {min(i + batch_size, len(prompts))}/{len(prompts)}  ({t_total:.0f}s)", flush=True)
         if n_missing:
             print(f"   note: {n_missing} prompts had no Yes/No mass in top-20; used decoded text")
+        if n_missing > 0.1 * len(prompts):
+            raise RuntimeError(
+                f"{n_missing}/{len(prompts)} judge prompts produced no Yes/No token first: the chat template probably "
+                "adds a reasoning preamble; pick a model with an instruct template or disable thinking in render()"
+            )
         return np.array(p_yes), t_total
