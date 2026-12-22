@@ -1,8 +1,8 @@
 # PoD: Pay Only for Doubt
 
-Code for *Pay Only for Doubt: Efficient Risk Guarantees for Selective Retrieval-Augmented Generation* (WSDM 2027).
+Code for *Pay Only for Doubt: Efficient Risk Guarantees for Selective Retrieval-Augmented Generation* (**WSDM '27**).
 
-PoD answers a RAG query only when a cascade of checks (retrieval features, answer tokens, NLI, LLM judge) is confident enough, and buys the next check only when it can change the decision. Split Learn-then-Test certifies, with probability at least 1 - δ, that the error rate among answered queries is at most ε and that the mean verification cost stays within a budget.
+PoD answers a RAG query only when a cascade of checks (retrieval features, answer tokens, NLI, LLM judge) is confident enough, and buys the next check only when it can change the decision. Split Learn-then-Test certifies, with probability at least 1 - δ, that the selective risk (the fraction of answered queries that are wrong) is at most ε and that the mean verification cost stays within a budget.
 
 ## Install
 
@@ -26,7 +26,7 @@ cert = pod.certify(
     eps=0.2,
     budget=0.5,
     delta=0.1,
-)  # budget: share of the always-judge cost
+)  # budget: fraction of the always-judge cost
 answer, stop_stage, cost = pod.route(features_new, refusal_new)
 ```
 
@@ -44,11 +44,13 @@ bash experiments/run_signals.sh                # GPU: datasets, retrieval, gener
 bash experiments/run_paper.sh                  # CPU: certification and every analysis -> results/
 bash experiments/smoke_test.sh                 # CPU-only end-to-end check with synthetic LLM outputs
 bash experiments/run_generator.sh --tag d      # post-hoc check with another generator (configs: generator_d)
+bash experiments/run_posthoc_jung.sh           # post-hoc: judge cascade of Jung et al. (2025) as a baseline
+bash experiments/run_posthoc_camera.sh         # post-hoc: label-free Table 1 and measured end-to-end latency
 ```
 
 Compute: on one DGX Spark (128 GB unified memory) the GPU stage takes roughly 30 to 40 hours in total, dominated by the 32B judge over 14 dataset and generator combinations (about 1 hour per combination), the 7B/8B generations (about 20 to 40 minutes each) and embedding the 21M wiki-18 passages for the dense index (several hours, once). `run_paper.sh` is CPU only and took 2 h 45 min with 10 parallel jobs (certification 84 min, sensitivity 28 min, labels and shift 51 min). Every step is skipped on re-run if its output exists, so a partial run can be resumed, and a re-run of `run_paper.sh` on the stored signals reproduces `results/settings.csv` exactly. The post-hoc `--tag d` run (Qwen3-32B on NQ and PopQA) took about 5.5 hours end to end.
 
-`configs/default.yaml` holds every setting. `results/SUMMARY.md`, `results/settings.csv`, `results/validity_cells.csv`, `results/labels.csv` and `results/perseed.csv` contain the numbers behind the tables and figures. Run `pytest` for the unit tests.
+`configs/default.yaml` holds every setting. `results/SUMMARY.md`, `results/settings.csv`, `results/validity_cells.csv`, `results/labels.csv` and `results/perseed.csv` contain the numbers behind the tables and figures. Run `pytest` for the unit tests. The post-hoc checks are described in `experiments/README.md` and write to `results/posthoc/`.
 
 ## Layout
 
@@ -57,7 +59,26 @@ pod/                  library: certification, cascade policies, forecasts, score
 pod/rag/              RAG harness: paths and config, answer labels, retrieval features, NLI, vLLM, BM25, replay
 experiments/pipeline  one script per signal-collection step
 experiments/analysis  one script per experiment or table
+experiments/posthoc   checks added after submission (judge-cascade baseline, label-free tuning, latency)
+examples/             quickstart on synthetic data
 configs/              default.yaml (paper), smoke.yaml (CPU check)
 docker/               container build and launch
 tests/                validity and structure tests
 ```
+
+## Citation
+
+```bibtex
+@inproceedings{kadyrov2027pod,
+  author    = {Kadyrov, Adilet and Nafikova, Sofi and Son, JunYoung},
+  title     = {Pay Only for Doubt: Efficient Risk Guarantees for Selective Retrieval-Augmented Generation},
+  booktitle = {Proceedings of the Twentieth ACM International Conference on Web Search and Data Mining (WSDM '27)},
+  year      = {2027},
+  address   = {Hong Kong},
+  publisher = {Association for Computing Machinery}
+}
+```
+
+## License
+
+Apache License 2.0, see `LICENSE`.

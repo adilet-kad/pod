@@ -8,11 +8,17 @@ version = "1.0.0"
 description = "Pay Only for Doubt: certified selective RAG with an option-value verification cascade"
 readme = "README.md"
 requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [{name = "Adilet Kadyrov"}, {name = "Sofi Nafikova"}, {name = "JunYoung Son"}]
+keywords = ["retrieval-augmented generation", "selective prediction", "risk control", "conformal", "LLM judge"]
 dependencies = ["numpy", "scipy", "scikit-learn>=1.3", "pandas"]
 
 [project.optional-dependencies]
 rag = ["pyyaml", "pyarrow", "matplotlib", "bm25s", "sentence-transformers", "datasets", "huggingface_hub"]
 dev = ["pytest", "ruff"]
+
+[project.urls]
+Repository = "https://github.com/adilet-kad/pod"
 
 [tool.setuptools.packages.find]
 include = ["pod*"]
