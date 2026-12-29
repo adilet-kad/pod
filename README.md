@@ -1,6 +1,6 @@
 # PoD: Pay Only for Doubt
 
-Code for *Pay Only for Doubt: Efficient Risk Guarantees for Selective Retrieval-Augmented Generation* (**WSDM '27**).
+Code for [*Pay Only for Doubt: Efficient Risk Guarantees for Selective Retrieval-Augmented Generation*](https://doi.org/10.1145/3862322.3877562) (**WSDM '27**).
 
 PoD answers a RAG query only when a cascade of checks (retrieval features, answer tokens, NLI, LLM judge) is confident enough, and buys the next check only when it can change the decision. Split Learn-then-Test certifies, with probability at least 1 - δ, that the selective risk (the fraction of answered queries that are wrong) is at most ε and that the mean verification cost stays within a budget.
 
@@ -75,7 +75,8 @@ tests/                validity and structure tests
   booktitle = {Proceedings of the Twentieth ACM International Conference on Web Search and Data Mining (WSDM '27)},
   year      = {2027},
   address   = {Hong Kong},
-  publisher = {Association for Computing Machinery}
+  publisher = {Association for Computing Machinery},
+  doi       = {10.1145/3862322.3877562}
 }
 ```
 
